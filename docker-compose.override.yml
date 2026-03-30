@@ -1,0 +1,51 @@
+version: '3.8'
+
+# generic php service environment vars
+x-php-env-defaults: &php-env-defaults
+  MYSQL_DATABASE: ${DB_DATABASE}
+  MYSQL_USER: ${DB_USERNAME}
+  MYSQL_PASSWORD: ${DB_PASSWORD}
+
+services:
+  nginx:
+    image: nginx:latest
+    volumes:
+      - ./src/:/var/www/html
+      - ./docker/nginx/conf.d/:/etc/nginx/conf.d
+    ports:
+      - "${HOST_PORT}:80"
+    depends_on:
+      - php-fpm
+    container_name: test_nginx
+
+  php-fpm:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - ./src/:/var/www/html
+    working_dir: '/var/www/html'
+    depends_on:
+      - mysql
+    container_name: test_php_fpm
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    volumes:
+      - ./runtime/mysql:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      <<: *php-env-defaults
+    ports:
+      - "${DB_PORT}:3306"
+    command: mysqld --character-set-server=utf8 --collation-server=utf8_unicode_ci --default-authentication-plugin=mysql_native_password
+    container_name: test_mysql
+
+  adminer:
+    image: adminer
+    container_name: test_adminer
+    ports:
+      - "${ADMINER_PORT}:8080"
+    links:
+      - mysql

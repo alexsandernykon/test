@@ -1,0 +1,20 @@
+# configs and main entry
+.env*
+!.env.example
+docker-compose.yml
+
+# phpstorm/netbeans/eclipse project files
+.idea
+nbproject
+.buildpath
+.project
+.settings
+
+# windows/Mac thumbnail cache
+Thumbs.db
+.DS_Store
+
+*.sql
+*.sql.gz
+
+/runtime
